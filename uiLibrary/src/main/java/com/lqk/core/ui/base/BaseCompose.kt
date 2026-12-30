@@ -412,25 +412,29 @@ fun BaseDialog(
                         onClick = {}
                     )
             ) {
-                Text(
-                    text = title,
-                    fontSize = 18.spFromDesign(),
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Spacer(modifier = Modifier.height(12.dpFromDesign()))
-                Text(
-                    text = contentText,
-                    fontSize = 14.spFromDesign(),
-                    lineHeight = 20.spFromDesign(),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(max = 200.dpFromDesign())
-                        .verticalScroll(rememberScrollState())
-                )
-                content()
-                BaseDialogBtn(cancelBtnText, confirmBtnText, isShowCancelBtn, onCancelBtnClick, onConfirmBtnClick)
+                Column(
+                    modifier = Modifier.padding(20.dpFromDesign())
+                ) {
+                    Text(
+                        text = title,
+                        fontSize = 18.spFromDesign(),
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Spacer(modifier = Modifier.height(12.dpFromDesign()))
+                    Text(
+                        text = contentText,
+                        fontSize = 14.spFromDesign(),
+                        lineHeight = 20.spFromDesign(),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(max = 200.dpFromDesign())
+                            .verticalScroll(rememberScrollState())
+                    )
+                    content()
+                    BaseDialogBtn(cancelBtnText, confirmBtnText, isShowCancelBtn, onCancelBtnClick, onConfirmBtnClick)
+                }
             }
         }
     }
