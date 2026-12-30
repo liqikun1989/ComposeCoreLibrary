@@ -55,7 +55,7 @@ afterEvaluate {
                 from(components["release"])
                 groupId = "com.github.liqikun1989.ComposeCoreLibrary"
                 artifactId = "updateLibrary"
-                version = "1.0.0"
+                version = project.findProperty("COMPOSE_CORE_VERSION").toString()
             }
         }
     }

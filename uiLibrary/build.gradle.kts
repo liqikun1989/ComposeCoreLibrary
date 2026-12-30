@@ -41,6 +41,7 @@ dependencies {
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.datastore)
 }
 
 afterEvaluate {
@@ -50,7 +51,7 @@ afterEvaluate {
                 from(components["release"])
                 groupId = "com.github.liqikun1989.ComposeCoreLibrary"
                 artifactId = "uiLibrary"
-                version = "1.0.0"
+                version = project.findProperty("COMPOSE_CORE_VERSION").toString()
             }
         }
     }

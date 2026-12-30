@@ -8,17 +8,20 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.mandatorySystemGestures
 import androidx.compose.foundation.layout.navigationBars
@@ -28,15 +31,20 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.systemGestures
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -49,6 +57,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -202,7 +211,7 @@ fun RootContainer(
                             ),
                     ) {
                         if (isShowTitleBar) {
-                            TitleGroup(titleString, onBackClick)
+                            TitleGroup(title = titleString, onBackClick = onBackClick)
                         }
                         Row(
                             modifier = Modifier
@@ -232,7 +241,7 @@ fun RootContainer(
                         horizontalAlignment = Alignment.CenterHorizontally// 子元素居
                     ) {
                         if (isShowTitleBar) {
-                            TitleGroup(titleString, onBackClick)
+                            TitleGroup(title = titleString, onBackClick = onBackClick)
                         }
                         Column(
                             modifier = Modifier
@@ -261,7 +270,7 @@ fun RootContainer(
                             )
                     ) {
                         if (isShowTitleBar) {
-                            TitleGroup(titleString, onBackClick)
+                            TitleGroup(title = titleString, onBackClick = onBackClick)
                         }
                         content()
                     }
@@ -272,12 +281,12 @@ fun RootContainer(
 }
 
 @Composable
-fun TitleGroup(title: String = "", onBackClick: (() -> Unit)? = null) {
+fun TitleGroup(modifier: Modifier = Modifier, title: String = "", backgroundColor: Color = Color4F46E5, onBackClick: (() -> Unit)? = null) {
     val activity = LocalActivity.current
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
-            .background(color = Color4F46E5)
+            .background(color = backgroundColor)
             .statusBarsPadding()
             .height(63.dpFromDesign())
             .padding(horizontal = 11.dpFromDesign()),
@@ -353,6 +362,108 @@ fun BaseDialog(
             ) {
                 content()
             }
+        }
+    }
+}
+
+@Composable
+fun BaseDialog(
+    title: String,
+    contentText: String,
+    cancelBtnText: String = "取消",
+    confirmBtnText: String = "确定",
+    isShowCancelBtn: Boolean = true,
+    onCancelBtnClick: () -> Unit = {},
+    onConfirmBtnClick: () -> Unit,
+    dismissOnBackPress: Boolean = true,
+    dismissOnClickOutside: Boolean = true,
+    onDismiss: () -> Unit = {},
+    content: @Composable () -> Unit,
+) {
+    Dialog(
+        onDismissRequest = { onDismiss.invoke() },
+        properties = DialogProperties(
+            dismissOnBackPress = dismissOnBackPress,
+            dismissOnClickOutside = dismissOnClickOutside,
+            usePlatformDefaultWidth = false // 解除系统默认的窄窗口限制，把宽度控制权完全交给你的 Card
+        )
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                // 点击 Card 外部的透明区域时触发关闭（模拟原生 Dialog 行为）
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    onClick = onDismiss
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            Card(
+                shape = RoundedCornerShape(12.dpFromDesign()),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                modifier = Modifier
+                    .padding(horizontal = 24.dpFromDesign())
+                    .widthIn(max = 420.dpFromDesign())// 限制最大宽度：横屏车机/平板上固定为 420.dpFromDesign()，不会太窄也不会太宽
+                    .fillMaxWidth()
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        onClick = {}
+                    )
+            ) {
+                Text(
+                    text = title,
+                    fontSize = 18.spFromDesign(),
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Spacer(modifier = Modifier.height(12.dpFromDesign()))
+                Text(
+                    text = contentText,
+                    fontSize = 14.spFromDesign(),
+                    lineHeight = 20.spFromDesign(),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 200.dpFromDesign())
+                        .verticalScroll(rememberScrollState())
+                )
+                content()
+                BaseDialogBtn(cancelBtnText, confirmBtnText, isShowCancelBtn, onCancelBtnClick, onConfirmBtnClick)
+            }
+        }
+    }
+}
+
+@Composable
+fun BaseDialogBtn(
+    cancelBtnText: String,
+    confirmBtnText: String,
+    isShowCancelBtn: Boolean,
+    onCancelBtnClick: () -> Unit,
+    onConfirmBtnClick: () -> Unit,
+) {
+    Spacer(modifier = Modifier.height(15.dpFromDesign()))
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.End,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        if (isShowCancelBtn) {
+            TextButton(onClick = onCancelBtnClick) {
+                Text(
+                    text = cancelBtnText,
+                    fontSize = 15.spFromDesign()
+                )
+            }
+            Spacer(modifier = Modifier.width(8.dpFromDesign()))
+        }
+        Button(onClick = onConfirmBtnClick) {
+            Text(
+                text = confirmBtnText,
+                fontSize = 15.spFromDesign()
+            )
         }
     }
 }
