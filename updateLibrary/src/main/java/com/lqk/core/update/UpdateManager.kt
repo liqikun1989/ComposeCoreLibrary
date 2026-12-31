@@ -56,7 +56,7 @@ class UpdateManager(
                 if (currentVersionCode() < appVersionInfo.versionCode.toLong()) {
                     _updateState.update { UpdateState.Available(appVersionInfo) }
                 } else {
-                    _updateState.update { UpdateState.Dismissed }
+                    _updateState.update { UpdateState.Idle }
                 }
             } catch (e: CancellationException) {
                 // 协程被正常取消时必须重新抛出，不能吞掉
@@ -75,9 +75,12 @@ class UpdateManager(
         }
     }
 
+    val UpdateState.hasUpdate: Boolean
+        get() = this.info != null
+
     fun dismissUpdate(appVersionInfo: AppVersionInfo) {
         if (!appVersionInfo.forceUpdate) {
-            _updateState.update { UpdateState.Dismissed }
+            _updateState.update { UpdateState.Dismissed(appVersionInfo) }
         }
     }
 
@@ -115,7 +118,25 @@ class UpdateManager(
         if (state !is UpdateState.Downloading || state.info.forceUpdate) return
         downloadJob?.cancel()
         downloadJob = null
-        _updateState.update { UpdateState.Dismissed }
+        _updateState.update { UpdateState.Dismissed(state.info) }
+    }
+
+    suspend fun onManualCheckClick() {
+        val currentState = _updateState.value
+        val cachedInfo = currentState.info
+
+        when {
+            // 如果之前已经查到过新版本（比如首页点过稍后提醒，处于 Dismissed），直接恢复为 Available 立即弹窗！
+            currentState is UpdateState.Dismissed -> {
+                _updateState.value = UpdateState.Available(currentState.info)
+            }
+            // 如果已经在下载或准备安装，直接保持/唤醒状态
+            cachedInfo != null -> { /* 弹窗会自动响应当前状态 */ }
+            // 否则（Idle 或 CheckFailed），真正发起网络请求检查
+            else -> {
+                checkUpdate()
+            }
+        }
     }
 
     /**

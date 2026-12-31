@@ -46,14 +46,17 @@ import com.lqk.core.update.data.UpdateState
 @Composable
 fun UpdateDialog(
     updateManager: UpdateManager,
+    autoCheck: Boolean = true, // 默认开启
 ) {
     val updateState by updateManager.updateState.collectAsStateWithLifecycle()
     var downloadMinimized by rememberSaveable { mutableStateOf(false) }
     val isDownloading = updateState is UpdateState.Downloading
 
-    LaunchedEffect(Unit) {
-        // 启动静默检查
-        updateManager.checkUpdate()
+    if (autoCheck) {
+        LaunchedEffect(Unit) {
+            // 启动静默检查
+            updateManager.checkUpdate()
+        }
     }
 
     LaunchedEffect(isDownloading) {
@@ -62,8 +65,9 @@ fun UpdateDialog(
     // downloadMinimized 只控制「下载中」是否隐藏进度弹窗；
     // 下载完成（ReadyToInstall）无论是否最小化都统一弹出确认弹窗
     val dialogState = when (val state = updateState) {
-        UpdateState.Idle, UpdateState.Dismissed -> null
+        UpdateState.Idle -> null
 
+        is UpdateState.Dismissed -> null
         is UpdateState.Downloading -> state.takeIf { !downloadMinimized }
         is UpdateState.Available,
         is UpdateState.DownloadError,
@@ -183,7 +187,8 @@ fun UpdateDialogContent(
                 )
             }
 
-            UpdateState.Dismissed -> {}
+            is UpdateState.Dismissed -> {}
+
             is UpdateState.Downloading -> {
                 UpdateDialogBtn(
                     "取消", "后台下载", forceUpdate,

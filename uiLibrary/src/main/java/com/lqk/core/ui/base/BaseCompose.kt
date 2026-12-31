@@ -373,12 +373,12 @@ fun BaseDialog(
     cancelBtnText: String = "取消",
     confirmBtnText: String = "确定",
     isShowCancelBtn: Boolean = true,
-    onCancelBtnClick: () -> Unit = {},
-    onConfirmBtnClick: () -> Unit,
     dismissOnBackPress: Boolean = true,
     dismissOnClickOutside: Boolean = true,
     onDismiss: () -> Unit = {},
-    content: @Composable () -> Unit,
+    content: @Composable () -> Unit = {},
+    onCancelBtnClick: () -> Unit = {},
+    onConfirmBtnClick: () -> Unit,
 ) {
     Dialog(
         onDismissRequest = { onDismiss.invoke() },
